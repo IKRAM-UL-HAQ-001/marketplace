@@ -1,0 +1,20 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        if (Schema::hasTable('personal_access_tokens')) {
+            DB::table('personal_access_tokens')->delete();
+        }
+    }
+
+    public function down(): void
+    {
+        // Revoked bearer credentials cannot be restored.
+    }
+};
