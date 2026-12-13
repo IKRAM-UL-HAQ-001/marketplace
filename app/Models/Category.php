@@ -2,31 +2,32 @@
 
 namespace App\Models;
 
+use App\Support\Catalog;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
 {
-    protected $fillable = ['name', 'slug', 'image', 'icon', 'parent_id', 'is_active'];
+    protected $fillable = ['parent_id', 'slug', 'name_az', 'name_en', 'icon', 'sort_order', 'is_active', 'listings_count'];
 
     protected function casts(): array
     {
         return ['is_active' => 'boolean'];
     }
 
-    public function parent(): BelongsTo
+    protected static function booted(): void
     {
-        return $this->belongsTo(self::class, 'parent_id');
+        static::saved(fn () => Catalog::forget());
+        static::deleted(fn () => Catalog::forget());
     }
 
-    public function children(): HasMany
+    /** Name in the visitor's language. */
+    public function getNameAttribute(): string
     {
-        return $this->hasMany(self::class, 'parent_id');
+        return $this->{'name_'.app()->getLocale()} ?? $this->name_en;
     }
 
-    public function products(): HasMany
+    public function nameIn(string $locale): string
     {
-        return $this->hasMany(Product::class);
+        return $this->{'name_'.$locale} ?? $this->name_en;
     }
 }

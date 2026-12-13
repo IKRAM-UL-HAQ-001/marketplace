@@ -1,5 +1,5 @@
 param(
-    [string] $OutputPath = (Join-Path (Split-Path $PSScriptRoot -Parent) 'remarket-source-sanitized.zip')
+    [string] $OutputPath = (Join-Path (Split-Path $PSScriptRoot -Parent) 'marketplace-source-sanitized.zip')
 )
 
 $ErrorActionPreference = 'Stop'

@@ -4,73 +4,33 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class CategorySeeder extends Seeder
 {
     public function run(): void
     {
-        DB::transaction(function (): void {
-            $parents = [];
+        // slug, Azerbaijani, English, icon key (see resources/views/components/glyph.blade.php)
+        $rows = [
+            ['electronics', 'Elektronika', 'Electronics', 'tv'],
+            ['phones', 'Telefonlar və planşetlər', 'Phones & tablets', 'phone'],
+            ['computers', 'Kompüterlər və noutbuklar', 'Computers & laptops', 'laptop'],
+            ['appliances', 'Məişət texnikası', 'Home appliances', 'plug'],
+            ['furniture', 'Mebel', 'Furniture', 'sofa'],
+            ['clothing', 'Geyim və ayaqqabı', 'Clothing & shoes', 'shirt'],
+            ['kids', 'Uşaq aləmi', 'Kids & baby', 'teddy'],
+            ['books', 'Kitablar və hobbi', 'Books & hobbies', 'book'],
+            ['sports', 'İdman və istirahət', 'Sports & outdoor', 'ball'],
+            ['home-garden', 'Ev və bağ', 'Home & garden', 'plant'],
+            ['vehicles', 'Nəqliyyat və ehtiyat hissələri', 'Vehicles & parts', 'car'],
+            ['tools', 'Alət və avadanlıq', 'Tools & equipment', 'wrench'],
+            ['music', 'Musiqi alətləri', 'Musical instruments', 'guitar'],
+            ['other', 'Digər', 'Other', 'tag'],
+        ];
 
-            foreach ([
-                ['Electronics', 'electronics', 'devices'],
-                ['Mobiles and Tablets', 'mobiles-and-tablets', 'smartphone'],
-                ['Computers and Laptops', 'computers-and-laptops', 'laptop_mac'],
-                ['Vehicles', 'vehicles', 'directions_car'],
-                ['Furniture', 'furniture', 'chair'],
-                ['Home Appliances', 'home-appliances', 'kitchen'],
-                ['Fashion and Clothing', 'fashion-and-clothing', 'checkroom'],
-                ['Shoes and Accessories', 'shoes-and-accessories', 'hiking'],
-                ['Books and Education', 'books-and-education', 'menu_book'],
-                ['Sports and Fitness', 'sports-and-fitness', 'sports_cricket'],
-                ['Kids and Toys', 'kids-and-toys', 'toys'],
-                ['Property', 'property', 'home_work'],
-                ['Home and Garden', 'home-and-garden', 'yard'],
-                ['Tools and Equipment', 'tools-and-equipment', 'handyman'],
-                ['Musical Instruments', 'musical-instruments', 'music_note'],
-                ['Other Items', 'other-items', 'category'],
-            ] as [$name, $slug, $icon]) {
-                $parents[$slug] = Category::query()->updateOrCreate(
-                    ['slug' => $slug],
-                    ['name' => $name, 'icon' => $icon, 'is_active' => true],
-                );
-            }
-
-            foreach ([
-                ['Televisions', 'televisions', 'tv', 'electronics'],
-                ['Cameras', 'cameras', 'photo_camera', 'electronics'],
-                ['Audio', 'audio', 'headphones', 'electronics'],
-                ['Gaming', 'gaming', 'sports_esports', 'electronics'],
-                ['Accessories', 'electronics-accessories', 'cable', 'electronics'],
-                ['Smartphones', 'smartphones', 'phone_android', 'mobiles-and-tablets'],
-                ['Tablets', 'tablets', 'tablet_mac', 'mobiles-and-tablets'],
-                ['Smart Watches', 'smart-watches', 'watch', 'mobiles-and-tablets'],
-                ['Laptops', 'laptops', 'laptop', 'computers-and-laptops'],
-                ['Monitors', 'monitors', 'monitor', 'computers-and-laptops'],
-                ['Desktops', 'desktops', 'desktop_windows', 'computers-and-laptops'],
-                ['Cars', 'cars', 'directions_car', 'vehicles'],
-                ['Motorcycles', 'motorcycles', 'two_wheeler', 'vehicles'],
-                ['Bicycles', 'bicycles', 'pedal_bike', 'vehicles'],
-                ['Spare Parts', 'spare-parts', 'build', 'vehicles'],
-                ['Sofas', 'sofas', 'weekend', 'furniture'],
-                ['Beds', 'beds', 'bed', 'furniture'],
-                ['Tables', 'tables', 'table_restaurant', 'furniture'],
-                ['Chairs', 'chairs', 'chair_alt', 'furniture'],
-                ['Office Furniture', 'office-furniture', 'desk', 'furniture'],
-                ['Refrigerators', 'refrigerators', 'kitchen', 'home-appliances'],
-                ['Air Conditioners', 'air-conditioners', 'ac_unit', 'home-appliances'],
-            ] as [$name, $slug, $icon, $parentSlug]) {
-                Category::query()->updateOrCreate(
-                    ['slug' => $slug],
-                    [
-                        'name' => $name,
-                        'icon' => $icon,
-                        'parent_id' => $parents[$parentSlug]->id,
-                        'is_active' => true,
-                    ],
-                );
-            }
-        });
+        foreach ($rows as $i => [$slug, $az, $en, $icon]) {
+            Category::query()->updateOrCreate(['slug' => $slug], [
+                'name_az' => $az, 'name_en' => $en, 'icon' => $icon, 'sort_order' => ($i + 1) * 10, 'is_active' => true,
+            ]);
+        }
     }
 }

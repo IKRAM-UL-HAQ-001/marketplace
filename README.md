@@ -1,53 +1,75 @@
-# ReMarket
+# Marketplace — second-hand classifieds for Azerbaijan
 
-ReMarket is a local secondhand marketplace served as an installable Progressive Web App (PWA) by its Laravel backend. The PWA and versioned REST API share one origin. Browser sign-in uses Laravel's session cookie with CSRF protection; the PWA does not persist API bearer tokens in JavaScript storage.
+A bilingual (Azerbaijani / English) second-hand marketplace, installable as a PWA. *Marketplace* is the
+working name — it lives in one place (`BRAND_NAME`) and can be changed globally at any time.
 
-## Marketplace features
+Built to test the idea quickly: a persuasive public landing page, public (limited) listings, free sign-up that
+unlocks seller contact details, and a seller dashboard with real view tracking. **No in-app chat** — buyers call,
+WhatsApp or e-mail the seller directly.
 
-- Browse categories, nearby listings, and search results with price, condition, city, area, distance, and sort filters.
-- Open listings with photo galleries, approximate seller location, seller profiles, reviews, save/share/report actions, and direct messaging.
-- Register, sign in, request a password reset, edit a profile and photo, and choose a Pakistani city or use browser location.
-- Create and edit listings through a guided flow, save drafts, submit for review, track active/pending/sold listings, and mark sales complete.
-- Manage favorites, conversations, image messages, read receipts, notifications, blocked accounts, and appearance.
-- Install the PWA on supported browsers. The app shell and brand assets are cached for launch; account and marketplace actions need a network connection.
+## What is in the MVP
 
-## Requirements
+| Area | What it does |
+|---|---|
+| Public site (`/az`, `/en`) | Landing page, About, Safety tips, Privacy, Terms, Cookies, Legal compliance, Contact, Complaint / report form, header + footer, language switch, cookie consent |
+| Browse | Public listing grid with search (accent-insensitive: `gence` finds `Gəncə`), category, city, price, condition, sort. Guests see the first 3 pages, then a sign-up wall. **No contact data is ever sent to guests.** |
+| Recommendations | "Picked for you" strip based on categories viewed / saved / contacted and recent searches (members always, visitors only after accepting cookies). Falls back to trending. |
+| Accounts | Register as buyer or seller, log in with e-mail **or** Azerbaijani phone number, password reset, enable selling later, delete account (personal data erased) |
+| Buyers | See phone, WhatsApp, e-mail and address on every listing, save listings |
+| Sellers | Dashboard: views per day (14-day chart), views / contact taps / saves per listing, create / edit / renew / mark sold / delete. Photos are compressed on the phone and re-encoded to WebP on the server (EXIF/GPS stripped) |
+| Admin (`/admin`) | Filament: moderation queue (approve/reject with reason), users, categories, cities, inbox for contact messages, complaints and listing reports, stats widget |
+| PWA | Installable, offline page, caches static assets and photos only (never HTML with personal data) |
+| SEO | Server-rendered pages, `hreflang`, canonical URLs, JSON-LD (Organization, WebSite, Product), `sitemap.xml`, `robots.txt`, Open Graph image |
 
-- PHP 8.2+, Composer, Node.js/npm, and MySQL.
-- PHP `mbstring`, `intl`, `pdo_mysql`, `fileinfo`, `openssl`, and `sodium` extensions.
+## Run it locally (fresh clone)
 
-## Local setup
+The repository ships with a **ready-made SQLite database** (`database/database.sqlite`: categories, cities, admin,
+sellers, buyers and 48 listings) and the demo photos (`storage/app/public/demo/`), so there is nothing to seed.
 
-Run these commands from the repository root (`marketplace/`):
+Requirements: PHP 8.2+ with `mbstring`, `gd`, `pdo_sqlite`, `fileinfo`, `openssl`, `sodium`, **`intl`**
+(the Filament admin panel needs it: `sudo apt install php8.3-intl`), Composer, Node 20+.
 
-```powershell
-Copy-Item .env.example .env
+```bash
 composer install
-npm ci
-php artisan key:generate
+composer setup          # copies .env, generates the app key, links storage, npm ci, npm run build
+composer run dev        # server, queue worker, schedule worker, log tail, Vite
 ```
 
-Create a MySQL database, then set its local credentials and a unique `ADMIN_PASSWORD` in `.env` before continuing:
+Open <http://localhost:8000>. All logins (admin, sellers, buyers) are in **[TEST_CREDENTIALS.md](TEST_CREDENTIALS.md)**.
+Reset the demo data at any time with `php artisan migrate:fresh --seeder=DemoSeeder`.
 
-```powershell
-php artisan migrate --seed
-php artisan storage:link
-npm run build
-composer run dev
+Using MySQL instead? Set `DB_*` in `.env` and run `php artisan migrate --seed` (reference data + your own admin from
+`ADMIN_*`), then optionally `php artisan db:seed --class=DemoSeeder`.
+
+Tests: `php artisan test` (the admin page render test needs `intl` and skips without it).
+
+> The committed database contains known test passwords. It is for local work only, never for deployment.
+
+## Where things live
+
+```
+config/brand.php            name, legal entity, colours — single source of truth for branding
+config/marketplace.php      locales, guest page limit, image limits, listing lifetime, approval mode
+lang/{az,en}/               every visible string (legal pages in legal.php); tests keep both in sync
+resources/views/            Blade pages and components (components/glyph = icons, art = illustrations)
+resources/css/app.css       the whole design system (tokens at the top)
+resources/js/app.js         ~250 lines of vanilla JS: gallery, photo uploader, save, PWA install
+app/Services/               ListingTracker (events), Recommender, ImageProcessor
+app/Filament/               admin panel
+public/service-worker.js    PWA service worker
+docs/                       DATABASE.md (schema design) and LAUNCH_CHECKLIST.md
 ```
 
-The PWA is served at `http://localhost:8000`, the JSON API at `/api/v1`, and the Filament administrator panel at `/admin`. `composer run dev` starts the Laravel server, queue worker, Reverb, logs, and Vite development server. Local uploads use `IMAGE_UPLOAD_DISK=public`; the public storage link is required.
+## Changing the name
 
-## Service configuration
+1. Set `BRAND_NAME` (and `BRAND_LEGAL_NAME`, `BRAND_EMAIL`, …) in `.env`.
+2. Replace the mark in `resources/views/components/logo.blade.php` and `public/favicon.svg`, then regenerate the app
+   icons with `python3 scripts/make-icons.py --bg "#B5173B" --fg "#F5EEE2"`.
+3. Optionally recolour the palette in the `:root` block of `resources/css/app.css` and `config/brand.php`.
 
-The local environment uses the `log` mailer, which writes password reset messages to application logs. Configure a real mail provider and a sender domain before production. Production also requires HTTPS, a dedicated MySQL account, secure encrypted session cookies, explicit CORS and Reverb origins, durable queue workers, S3 compatible image storage, Firebase web and private service-account configuration, a Web Push VAPID key, backups, monitoring, and a tested restore and rollback procedure.
+Landing page screenshots in `public/images/landing/` are real captures of the demo data; recapture them after a redesign.
 
-The application rejects production boot when its security-sensitive integration settings are missing or use development defaults. Set Firebase service-account credentials to a file outside `public/`. Never place `.env`, service-account credentials, or provider secrets in source control or a release archive.
+## Before launch
 
-To create a source archive that omits local secrets, dependencies, logs, and runtime caches while retaining lockfiles and built public assets, run:
-
-```powershell
-.\scripts\package-source.ps1
-```
-
-See [SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md) for the implemented audit remediations and the staging work still required before release.
+See [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md). The legal pages are sound drafts, **not legal advice** — have an
+Azerbaijani lawyer review them and fill in the real company details.

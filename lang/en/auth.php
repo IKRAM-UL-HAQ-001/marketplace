@@ -1,0 +1,41 @@
+<?php
+
+return [
+    'failed' => 'These credentials do not match our records.',
+    'throttle' => 'Too many attempts. Please try again in :seconds seconds.',
+    'suspended' => 'This account is suspended. Please contact support.',
+    'wrong_password' => 'That password is not correct.',
+
+    'pitch' => 'Buy, sell and call — no middlemen.',
+    'login_title' => 'Welcome back',
+    'login_sub' => 'Sign in to see seller contacts and manage your listings.',
+    'login_label' => 'E-mail or phone',
+    'password' => 'Password',
+    'remember' => 'Remember me',
+    'forgot' => 'Forgot password?',
+    'no_account' => 'New here?',
+
+    'register_title' => 'Create your account',
+    'register_sub' => 'Free. Takes about 20 seconds.',
+    'role' => 'I want to',
+    'role_buyer' => 'Buy',
+    'role_buyer_sub' => 'Browse and contact sellers',
+    'role_seller' => 'Sell',
+    'role_seller_sub' => 'Post listings and track views',
+    'name' => 'Full name',
+    'email' => 'E-mail',
+    'phone' => 'Phone',
+    'phone_hint' => 'Required for sellers. Azerbaijan number, e.g. 050 123 45 67.',
+    'password_hint' => 'At least 8 characters, with letters and numbers.',
+    'password_confirm' => 'Repeat password',
+    'terms' => 'I agree to the :terms and the :privacy.',
+    'have_account' => 'Already registered?',
+
+    'forgot_title' => 'Reset your password',
+    'forgot_sub' => 'Enter your e-mail and we’ll send you a reset link.',
+    'send_link' => 'Send reset link',
+    'back_login' => 'Back to sign in',
+    'reset_title' => 'Choose a new password',
+    'new_password' => 'New password',
+    'reset_cta' => 'Save new password',
+];

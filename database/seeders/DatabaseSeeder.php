@@ -7,13 +7,15 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Reference data + administrator. Demo listings are separate on purpose:
+     *   php artisan db:seed --class=DemoSeeder
      */
     public function run(): void
     {
         $this->call([
-            AdminSeeder::class,
             CategorySeeder::class,
+            CitySeeder::class,
+            AdminSeeder::class,
         ]);
     }
 }

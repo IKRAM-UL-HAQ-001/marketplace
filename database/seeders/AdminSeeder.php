@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 
 class AdminSeeder extends Seeder
@@ -14,26 +13,26 @@ class AdminSeeder extends Seeder
         $email = config('admin.email');
         $password = config('admin.password');
 
-        $emailDomain = strtolower((string) substr(strrchr((string) $email, '@') ?: '', 1));
-        if (app()->isProduction() &&
-            (! filter_var($email, FILTER_VALIDATE_EMAIL) ||
-                blank($password) ||
-                strlen((string) $password) < 16 ||
-                in_array($emailDomain, ['example.com', 'example.org', 'example.net', 'localhost', 'test', 'invalid'], true) ||
-                str_ends_with($emailDomain, '.test') ||
-                str_ends_with($emailDomain, '.localhost'))) {
-            throw new RuntimeException('Set a real ADMIN_EMAIL and a unique ADMIN_PASSWORD with at least 16 characters before seeding an administrator in production.');
+        if (app()->isProduction() && (! filter_var($email, FILTER_VALIDATE_EMAIL) || strlen((string) $password) < 16)) {
+            throw new RuntimeException('Set a real ADMIN_EMAIL and a unique ADMIN_PASSWORD (16+ characters) before seeding an administrator in production.');
         }
 
-        User::query()->updateOrCreate(
-            ['email' => $email ?: 'admin@gmail.com'],
-            [
-                'name' => config('admin.name', 'ReMarket Admin'),
-                'email_verified_at' => now(),
-                'password' => Hash::make($password ?: 'password'),
-                'role' => 'both',
-                'is_admin' => true,
-            ],
-        );
+        if (blank($password)) {
+            $this->command?->warn('ADMIN_PASSWORD is empty: skipping administrator creation.');
+
+            return;
+        }
+
+        $user = User::query()->withTrashed()->firstOrNew(['email' => $email ?: 'admin@marketplace.test']);
+        $user->fill([
+            'name' => config('admin.name', 'Marketplace Admin'),
+            'password' => $password,
+            'role' => 'seller',
+            'status' => 'active',
+            'email_verified_at' => now(),
+        ]);
+        $user->is_admin = true;
+        $user->deleted_at = null;
+        $user->save();
     }
 }

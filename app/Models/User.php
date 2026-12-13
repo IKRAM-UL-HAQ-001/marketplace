@@ -2,101 +2,62 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
+
+    public const ROLES = ['buyer', 'seller'];
 
     protected $attributes = [
-        'role' => 'both',
-        'rating' => 0,
-        'total_reviews' => 0,
-        'is_verified' => false,
+        'role' => 'buyer',
+        'status' => 'active',
+        'locale' => 'az',
     ];
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
-        'name',
-        'email',
-        'phone',
-        'avatar',
-        'city',
-        'area',
-        'role',
-        'rating',
-        'total_reviews',
-        'is_verified',
-        'is_admin',
-        'password',
+        'name', 'email', 'phone', 'password', 'role', 'status', 'city_id',
+        'district', 'address', 'locale', 'last_login_at', 'email_verified_at',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
+    protected $hidden = ['password', 'remember_token'];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
+            'last_login_at' => 'datetime',
             'password' => 'hashed',
-            'rating' => 'float',
-            'total_reviews' => 'integer',
-            'is_verified' => 'boolean',
             'is_admin' => 'boolean',
         ];
     }
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->is_admin;
+        return $this->is_admin && $this->status === 'active';
     }
 
-    public function products()
+    public function isSeller(): bool
     {
-        return $this->hasMany(Product::class, 'seller_id');
+        return $this->role === 'seller';
     }
 
-    public function favorites()
+    public function listings(): HasMany
     {
-        return $this->hasMany(Favorite::class);
+        return $this->hasMany(Listing::class, 'seller_id');
     }
 
-    public function deviceTokens()
+    public function firstName(): string
     {
-        return $this->hasMany(DeviceToken::class);
-    }
-
-    public function conversationsAsBuyer()
-    {
-        return $this->hasMany(Conversation::class, 'buyer_id');
-    }
-
-    public function conversationsAsSeller()
-    {
-        return $this->hasMany(Conversation::class, 'seller_id');
+        return explode(' ', trim($this->name))[0] ?? $this->name;
     }
 }

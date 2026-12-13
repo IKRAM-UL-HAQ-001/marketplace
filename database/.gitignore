@@ -1,1 +1,5 @@
-*.sqlite*
+# The seeded demo database (database.sqlite) is committed on purpose so a fresh clone has data at once.
+# Only SQLite scratch files are ignored.
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm

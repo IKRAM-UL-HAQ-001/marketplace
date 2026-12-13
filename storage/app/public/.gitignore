@@ -1,2 +1,5 @@
 *
 !.gitignore
+# Demo listing photos belong to the committed demo database (see database/seeders/DemoSeeder.php).
+!demo/
+!demo/**

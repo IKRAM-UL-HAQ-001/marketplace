@@ -1,1 +1,0 @@
-Asset directory for assets/images/products

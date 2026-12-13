@@ -4,39 +4,29 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
+/** Strict CSP for the public site (the Filament admin panel is not covered). */
 class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): Response
     {
         /** @var Response $response */
         $response = $next($request);
-        $imageOrigin = $this->origin(Storage::disk(config('services.marketplace_upload_disk'))->url(''));
-        $connectSources = ["'self'", 'https://*.googleapis.com'];
-        $reverb = config('broadcasting.connections.reverb', []);
-        $reverbHost = $reverb['options']['host'] ?? null;
 
-        if (is_string($reverbHost) && $reverbHost !== '') {
-            $scheme = ($reverb['options']['scheme'] ?? 'https') === 'https' ? 'wss' : 'ws';
-            $port = (int) ($reverb['options']['port'] ?? ($scheme === 'wss' ? 443 : 80));
-            $connectSources[] = $scheme.'://'.$reverbHost.':'.$port;
-        }
-
-        $imageSources = array_filter(["'self'", 'blob:', $imageOrigin]);
-        $scriptSources = ["'self'", 'https://www.gstatic.com'];
-        $styleSources = ["'self'", "'unsafe-inline'"];
+        $imageSources = array_filter(["'self'", 'data:', 'blob:', $this->origin(upload_url('x'))]);
+        $script = ["'self'"];
+        $style = ["'self'", "'unsafe-inline'"];
+        $connect = ["'self'"];
+        $fonts = ["'self'", 'data:'];
 
         if (! app()->environment('production')) {
-            $scriptSources[] = 'http://localhost:5173';
-            $scriptSources[] = 'http://127.0.0.1:5173';
-            $styleSources[] = 'http://localhost:5173';
-            $styleSources[] = 'http://127.0.0.1:5173';
-            $connectSources[] = 'http://localhost:5173';
-            $connectSources[] = 'http://127.0.0.1:5173';
-            $connectSources[] = 'ws://localhost:5173';
-            $connectSources[] = 'ws://127.0.0.1:5173';
+            foreach (['http://localhost:5173', 'http://127.0.0.1:5173'] as $dev) {
+                $script[] = $style[] = $fonts[] = $dev;
+                $connect[] = $dev;
+                $connect[] = str_replace('http', 'ws', $dev);
+            }
+            $imageSources[] = 'http://localhost:5173';
         }
 
         $directives = [
@@ -45,14 +35,13 @@ class SecurityHeaders
             "object-src 'none'",
             "frame-ancestors 'none'",
             "form-action 'self'",
-            'script-src '.implode(' ', $scriptSources),
+            'script-src '.implode(' ', $script),
             "script-src-attr 'none'",
-            'style-src '.implode(' ', $styleSources),
-            'img-src '.implode(' ', $imageSources),
-            'connect-src '.implode(' ', array_unique($connectSources)),
-            "font-src 'self' data:",
-            "media-src 'self' blob:",
-            "worker-src 'self' blob:",
+            'style-src '.implode(' ', $style),
+            'img-src '.implode(' ', array_unique($imageSources)),
+            'connect-src '.implode(' ', array_unique($connect)),
+            'font-src '.implode(' ', $fonts),
+            "worker-src 'self'",
             "manifest-src 'self'",
         ];
 
@@ -64,7 +53,7 @@ class SecurityHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
+        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
         if (app()->environment('production') && $request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
@@ -73,10 +62,10 @@ class SecurityHeaders
         return $response;
     }
 
-    private function origin(string $url): ?string
+    private function origin(?string $url): ?string
     {
-        $parts = parse_url($url);
-        if (! is_array($parts) || ! in_array($parts['scheme'] ?? null, ['http', 'https'], true) || empty($parts['host'])) {
+        $parts = parse_url((string) $url);
+        if (! is_array($parts) || empty($parts['scheme']) || empty($parts['host'])) {
             return null;
         }
 

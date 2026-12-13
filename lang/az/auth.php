@@ -1,0 +1,41 @@
+<?php
+
+return [
+    'failed' => 'Daxil etdiyin məlumatlar uyğun gəlmir.',
+    'throttle' => 'Çox sayda cəhd edildi. :seconds saniyədən sonra yenidən cəhd et.',
+    'suspended' => 'Bu hesab dayandırılıb. Zəhmət olmasa, dəstək ilə əlaqə saxla.',
+    'wrong_password' => 'Şifrə düzgün deyil.',
+
+    'pitch' => 'Al, sat və zəng et — vasitəçisiz.',
+    'login_title' => 'Yenidən xoş gəldin',
+    'login_sub' => 'Satıcı əlaqələrini görmək və elanlarını idarə etmək üçün daxil ol.',
+    'login_label' => 'E-poçt və ya telefon',
+    'password' => 'Şifrə',
+    'remember' => 'Məni yadda saxla',
+    'forgot' => 'Şifrəni unutmusan?',
+    'no_account' => 'Yenisən?',
+
+    'register_title' => 'Hesab yarat',
+    'register_sub' => 'Pulsuzdur. Təxminən 20 saniyə çəkir.',
+    'role' => 'Mən istəyirəm',
+    'role_buyer' => 'Almaq',
+    'role_buyer_sub' => 'Elanlara bax və satıcılarla əlaqə saxla',
+    'role_seller' => 'Satmaq',
+    'role_seller_sub' => 'Elan yerləşdir və baxışları izlə',
+    'name' => 'Ad, soyad',
+    'email' => 'E-poçt',
+    'phone' => 'Telefon',
+    'phone_hint' => 'Satıcılar üçün mütləqdir. Azərbaycan nömrəsi, məs. 050 123 45 67.',
+    'password_hint' => 'Ən azı 8 simvol, hərf və rəqəmlərlə.',
+    'password_confirm' => 'Şifrəni təkrar et',
+    'terms' => ':terms və :privacy ilə razıyam.',
+    'have_account' => 'Artıq qeydiyyatdan keçmisən?',
+
+    'forgot_title' => 'Şifrəni bərpa et',
+    'forgot_sub' => 'E-poçtunu yaz, sənə bərpa linki göndərək.',
+    'send_link' => 'Bərpa linkini göndər',
+    'back_login' => 'Daxil olma səhifəsinə qayıt',
+    'reset_title' => 'Yeni şifrə seç',
+    'new_password' => 'Yeni şifrə',
+    'reset_cta' => 'Yeni şifrəni saxla',
+];
